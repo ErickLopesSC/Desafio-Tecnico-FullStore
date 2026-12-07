@@ -1,0 +1,24 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/registrar_prompt.py\" || python \"$CLAUDE_PROJECT_DIR/.claude/hooks/registrar_prompt.py\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/registrar_prompt.py\" || python \"$CLAUDE_PROJECT_DIR/.claude/hooks/registrar_prompt.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

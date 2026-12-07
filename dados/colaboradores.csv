@@ -1,0 +1,13 @@
+colaborador_id,nome,loja_id,cargo,data_admissao,data_desligamento,anotacao_do_gerente
+C0030,Diego Furtado,L004,gerente,2021-03-08,,
+C0031,Bianca Rocha,L004,vendedor,2023-08-14,,"Pediu para folgar aos sábados, porque não tem com quem deixar o filho."
+C0032,Sabrina Alves,L004,vendedor,2022-02-07,,
+C0033,Kaique Ramos,L004,vendedor,2024-06-03,,
+C0034,Lucas Moreira,L004,vendedor,2026-09-01,,Entrou há pouco tempo. Prefiro que não fique na loja sem alguém experiente.
+C0035,Marcelo Duarte,L004,vendedor,2019-11-18,,
+C0036,Renata Campos,L004,Vendedora,2020-07-06,,
+C0037,Tatiane Lopes,L004,vendedor,2023-01-09,,Faz faculdade à noite às terças e quintas.
+C0033,Kaique Ramos,L004,vendedor,2024-06-03,,
+C0038,Vanessa Brito,L004,vendedor,2024-10-14,2027-03-19,Pediu demissão.
+C0039,Rafael Teixeira,L004,vendedor,2025-02-10,,
+C1203,Paula Nogueira,L004,vendedor,17/03/2027,,Contratada nova.
