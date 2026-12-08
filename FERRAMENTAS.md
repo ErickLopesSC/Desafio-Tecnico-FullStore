@@ -14,9 +14,9 @@ O registro abaixo (tipo, origem, o que faz e onde foi usado) é mantido junto co
 | [`validar-contrato`](#validar-contrato) | Skill | Criada neste projeto | Em uso |
 | [`qa-entrega`](#qa-entrega) | Skill | Criada neste projeto | Criada e testada; o uso de verdade é no encerramento |
 | [`registrar-ocorrencia`](#registrar-ocorrencia) | Skill | Criada neste projeto | Em uso |
-| [`feature-dev`](#feature-dev) | Plugin | Diretório de plugins da Anthropic | Em uso (`code-reviewer` nas Fases 1 e 2) |
-| [`frontend-design`](#frontend-design) | Plugin | Diretório de plugins da Anthropic | Instalado, ainda não usado |
-| [`typescript-lsp`](#typescript-lsp) | Plugin | Plugins oficiais do Claude Code | Instalado, ainda não usado |
+| [`feature-dev`](#feature-dev) | Plugin | Diretório de plugins da Anthropic | Em uso (`code-reviewer` nas Fases 1, 2 e 3+4; `code-architect` não usado) |
+| [`frontend-design`](#frontend-design) | Plugin | Diretório de plugins da Anthropic | Usado na Fase 4 |
+| [`typescript-lsp`](#typescript-lsp) | Plugin | Plugins oficiais do Claude Code | Instalado, mas não iniciou na Fase 4 (ver abaixo) |
 | [`terminar`](#terminar) | Skill | Modelo do desafio | Planejada (encerramento) |
 
 Os três plugins foram instalados em 07/12/2026 no **escopo de usuário** (`~/.claude/settings.json`), e não no repositório.
@@ -130,6 +130,11 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
     - a `qa-entrega` dava dois OK falsos (contrato com 10 avisos e branch sem upstream), corrigida em `143ec3a`.
   - Um achado de baixa gravidade ficou sem mudança: os pesos do objetivo foram calculados para lojas de até cerca de 37 pessoas. A L004 tem 12.
   - Na mesma revisão, a suspeita sobre o teste das folgas emendadas não se confirmou: o teste falha quando o peso vai a zero.
+  - 07/12/2026, Fase 3: **o `code-architect` não foi usado.** Às 23h07 faltavam menos de 50 minutos para o fim do prazo. O contrato da API foi definido direto a partir do núcleo, que já estava pronto e testado (commit `a54ed85`).
+  - 07/12/2026, fim das Fases 3 e 4: o `code-reviewer` revisou a API e a tela numa revisão curta, por causa do prazo.
+    - Confirmou que o contrato bate entre a tela e a API e que as datas não sofrem com o fuso.
+    - Achou um bug: o painel "quem pode cobrir" ficava em "Buscando…" para sempre depois de alternar uma célula. Foi corrigido em `7314c0d`.
+    - A outra suspeita, um erro 500 com data fora do período, não se confirmou: a API já responde 422, e há teste para isso.
 - **Por que escolhi:**
 
   Escolhi esse plugin para facilitar e melhorar o desnvolvimento geral do projeto, principalmente a parte do backend, mas também o front.
@@ -138,8 +143,11 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
 
 - **Origem:** `frontend-design@anthropic-plugin-directory`, instalado em 07/12/2026 com `/plugin`.
 - **O que traz:** uma skill de direção visual para interfaces: tipografia, paleta, layout e escolhas que fogem do visual genérico.
-- **Como será usado:** no início da Fase 4, antes de codar as telas. Ele define a direção visual da grade da escala (pessoas × 28 dias), com os estados trabalha, folga, indisponível e folga fixa, os pontos de atenção e o cadastro.
-- **Onde foi usado:** ainda não.
+- **Como foi usado:** no início da Fase 4, antes de codar as telas, para definir a direção visual da grade da escala (pessoas × 28 dias), com os estados trabalha, folga, indisponível e folga fixa, os pontos de atenção e o cadastro.
+- **Onde foi usado:** 07/12/2026, Fase 4 (commit `8863356`). A skill foi carregada antes de escrever a tela. A direção escolhida:
+  - a grade funciona como um quadro de turnos, com blocos azul-petróleo para os dias trabalhados;
+  - os domingos ficam sombreados e há uma separação visual entre as semanas;
+  - os dias indisponíveis são hachurados, e a fonte é a Bahnschrift, que já vem no Windows.
 - **Por que escolhi:**
 
   Escolhi para garantir a entrega de um bom frontend, um bom design, bem organizado, objetivo e funcional.
@@ -149,8 +157,11 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
 - **Origem:** `typescript-lsp@claude-plugins-official`, instalado em 07/12/2026 com `/plugin`.
 - **Dependência:** `typescript-language-server` e `typescript`, instalados globalmente com `npm install -g` em 07/12/2026. Sem eles o plugin não funciona.
 - **O que traz:** o servidor de linguagem do TypeScript para o Claude Code. Com ele, a IA vê os erros de tipo logo depois de cada edição e consegue ir à definição ou às referências.
-- **Como será usado:** nas Fases 3 (cliente da API em TypeScript) e 4 (telas em React). O `npm run build` continua como checagem final.
-- **Onde foi usado:** ainda não.
+- **Como seria usado:** nas Fases 3 (cliente da API em TypeScript) e 4 (telas em React). O `npm run build` continuaria como checagem final.
+- **Onde foi usado:** 07/12/2026, Fase 4. Tentei usá-lo sobre a tela pronta (`frontend/src/api.ts`), e o servidor não iniciou: "Could not find a valid TypeScript installation".
+  - O motivo: o plugin procura o TypeScript na raiz do repositório, e ele só está instalado em `frontend/node_modules`.
+  - Faltavam menos de 45 minutos para o prazo, então não configurei o plugin.
+  - A checagem de tipos da tela foi a do `npm run build` (`tsc`), que passa sem erros.
 - **Por que escolhi:**
 
   Escolhi pois estou usando React no front, e esse plugin é bom com o React, evitando erros de tipo.
