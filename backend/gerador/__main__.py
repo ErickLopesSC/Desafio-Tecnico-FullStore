@@ -4,6 +4,9 @@ Uso, a partir de backend/ (ou com backend no PYTHONPATH):
     python -m gerador                                  # L004, 01/03 a 28/03/2027, grava saida/escala.json
     python -m gerador --base ../saida/escala.json      # ajusta a escala atual com o mínimo de mudanças
     python -m gerador --loja L004 --inicio 2027-03-01 --fim 2027-03-28 --saida outra.json --tempo 10
+
+Código de saída: 0 escala completa, 1 escala com pendências, 2 entrada inválida, 3 o solver não achou nenhuma escala
+no tempo dado (só com --tempo pequeno demais).
 """
 
 from __future__ import annotations
@@ -40,7 +43,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         sys.stderr.write(f"gerador: {erro}\n")
         return 2
 
-    resultado = gerar(dados, periodo, base=base, limite_s=args.tempo)
+    try:
+        resultado = gerar(dados, periodo, base=base, limite_s=args.tempo)
+    except RuntimeError as erro:
+        sys.stderr.write(f"gerador: {erro}\n")
+        return 3
     gravar_escala(resultado.escala, args.saida)
     print(f"Escala da loja {args.loja} de {periodo.inicio} a {periodo.fim} gravada em {args.saida}")
     print(f"Resultado: {resultado.resumo}")

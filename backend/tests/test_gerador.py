@@ -94,6 +94,42 @@ def test_carga_impossivel_devolve_escala_com_pontos(criar_loja):
     assert not resultado.completa
     assert {p["tipo"] for p in resultado.pontos} == {"folgas_semana"}
     assert not any(resultado.escala.trabalhou("C1", d) for d in PERIODO.dias() if d.weekday() < 3)
+    assert not resultado.sem_tempo and "não há solução" in resultado.resumo
+
+
+def test_tempo_esgotado_nao_vira_falta_de_solucao(criar_loja, monkeypatch):
+    # O modelo estrito estoura o tempo (UNKNOWN) numa loja que tem solução: não pode dizer "não há solução"
+    from gerador import cpsat
+    original = cpsat._Modelo.resolver
+
+    def resolver_sem_tempo(self, limite_s, semente):
+        if not self.flexivel:
+            self.status = cpsat.cp_model.UNKNOWN
+            return None
+        return original(self, limite_s, semente)
+
+    monkeypatch.setattr(cpsat._Modelo, "resolver", resolver_sem_tempo)
+    resultado = gerar(criar_loja(), PERIODO, limite_s=5)
+    assert resultado.sem_tempo
+    assert resultado.completa and resultado.pontos == []
+    assert "não há solução" not in resultado.resumo
+
+
+def test_tempo_esgotado_com_pendencias_sugere_mais_tempo(criar_loja, monkeypatch):
+    from gerador import cpsat
+    original = cpsat._Modelo.resolver
+
+    def resolver_sem_tempo(self, limite_s, semente):
+        if not self.flexivel:
+            self.status = cpsat.cp_model.UNKNOWN
+            return None
+        return original(self, limite_s, semente)
+
+    monkeypatch.setattr(cpsat._Modelo, "resolver", resolver_sem_tempo)
+    dados = criar_loja(folgas=[("C1", "seg"), ("C1", "ter"), ("C1", "qua")])
+    resultado = gerar(dados, PERIODO, limite_s=5)
+    assert not resultado.completa and resultado.sem_tempo
+    assert "--tempo" in resultado.resumo and "não há solução" not in resultado.resumo
 
 
 def test_loja_sem_domingo_ninguem_trabalha_no_domingo(criar_loja):

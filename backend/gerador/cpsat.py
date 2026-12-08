@@ -16,8 +16,9 @@ Objetivo, do mais importante para o menos importante:
 3. equilibrar os domingos trabalhados (minimizar o máximo por pessoa);
 4. folgas emendadas.
 
-Se não houver solução, o modelo é resolvido de novo com a cobertura e a carga semanal como restrições suaves,
-com penalidade alta. Assim sempre sai uma escala, e o verificador mostra o que ficou quebrado.
+Se não houver solução (ou o tempo acabar antes de achar uma), o modelo é resolvido de novo com a cobertura e a carga
+semanal como restrições suaves, com penalidade alta. Assim sempre sai uma escala, e o verificador mostra o que ficou
+quebrado. O Resultado diz qual dos dois casos aconteceu (sem_tempo), porque só o primeiro prova que não há solução.
 """
 
 from __future__ import annotations
@@ -69,10 +70,16 @@ class Resultado:
     tempo: float  # segundos
     otima: bool  # o solver provou que é a melhor escala segundo o objetivo
     detalhes: Dict[str, int] = field(default_factory=dict)
+    sem_tempo: bool = False  # o modelo estrito estourou o tempo sem provar que não há solução completa
 
     @property
     def resumo(self) -> str:
-        partes = ["escala completa" if self.completa else "escala com pendências (não há solução que cumpra tudo)"]
+        if self.completa:
+            partes = ["escala completa"]
+        elif self.sem_tempo:
+            partes = ["escala com pendências (o tempo acabou antes de achar uma escala completa: tente um --tempo maior)"]
+        else:
+            partes = ["escala com pendências (não há solução que cumpra tudo)"]
         partes.append("ótima" if self.otima else "viável (limite de tempo)")
         if self.alteracoes is not None:
             partes.append(f"{self.alteracoes} alteração(ões) em relação à escala atual")
@@ -92,6 +99,7 @@ class _Modelo:
         self.violacoes: List[cp_model.IntVar] = []
         self.faltas_parciais: List[cp_model.IntVar] = []
         self.alteracoes: List[cp_model.LinearExprT] = []
+        self.status: Optional[int] = None  # status do último resolver()
         self._variaveis()
         self._cobertura()
         self._semanas()
@@ -190,7 +198,7 @@ class _Modelo:
         solver.parameters.random_seed = semente
         solver.parameters.num_workers = 8
         solver.parameters.interleave_search = True  # busca determinística: mesma entrada, mesma escala
-        status = solver.Solve(self.m)
+        status = self.status = solver.Solve(self.m)
         if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
             return None
         trabalham = {d: sorted(p.id for p in self.pessoas if solver.Value(self.x[p.id, d])) for d in self.dias}
@@ -206,13 +214,17 @@ def gerar(dados: DadosLoja, periodo: Periodo, base: Optional[Escala] = None,
           limite_s: float = 10.0, semente: int = 0) -> Resultado:
     """Gera a escala. Com `base`, ajusta a escala existente com o mínimo de mudanças."""
     inicio = time.monotonic()
-    completa = True
-    saida = _Modelo(dados, periodo, base, flexivel=False).resolver(limite_s, semente)
+    estrito = _Modelo(dados, periodo, base, flexivel=False)
+    saida = estrito.resolver(limite_s, semente)
+    sem_tempo = False
     if saida is None:
-        completa = False
+        # INFEASIBLE: provado que nenhuma escala cumpre tudo. UNKNOWN: o tempo acabou antes de achar uma.
+        sem_tempo = estrito.status != cp_model.INFEASIBLE
         saida = _Modelo(dados, periodo, base, flexivel=True).resolver(limite_s, semente)
-    if saida is None:  # não deve acontecer: no modo flexível, a escala vazia é sempre viável
-        raise RuntimeError("o solver não encontrou nenhuma escala dentro do limite de tempo")
+    if saida is None:  # só com limite de tempo pequeno demais: no modo flexível, a escala vazia é sempre viável
+        raise RuntimeError("o solver não encontrou nenhuma escala dentro do limite de tempo; aumente o --tempo")
     escala, otima, detalhes, alteracoes = saida
-    return Resultado(escala=escala, completa=completa, pontos=verificar(escala, dados), alteracoes=alteracoes,
-                     tempo=time.monotonic() - inicio, otima=otima, detalhes=detalhes)
+    # Sem violações, todas as restrições duras valem, mesmo que a escala tenha vindo do modo flexível
+    return Resultado(escala=escala, completa=detalhes["violacoes"] == 0, pontos=verificar(escala, dados),
+                     alteracoes=alteracoes, tempo=time.monotonic() - inicio, otima=otima, detalhes=detalhes,
+                     sem_tempo=sem_tempo)
