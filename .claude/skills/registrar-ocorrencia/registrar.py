@@ -15,7 +15,8 @@ Passos: valida os limites do cadastro (skill regras-escala, seção 4), grava a 
 capacidade antes e depois (capacidade.py), confere a escala atual com os dados novos, diz quem pode cobrir os dias que
 ficaram abaixo do mínimo e ajusta a escala com o mínimo de mudanças (python -m gerador --base).
 
-Código de saída: 0 registrado, 2 pedido recusado ou entrada inválida (nada é gravado).
+Código de saída: 0 registrado e escala ajustada, 1 registrado mas o gerador falhou (a escala não foi ajustada),
+2 pedido recusado ou entrada inválida (nada é gravado).
 O núcleo usa só a biblioteca padrão; o ajuste da escala precisa do ortools (no .venv).
 """
 
@@ -379,14 +380,19 @@ def ajustar(pasta: str, loja: str, periodo: Periodo, base_caminho: Optional[str]
     if base_caminho:
         cmd += ["--base", base_caminho]
     env = dict(os.environ, DADOS_DIR=pasta, PYTHONPATH=BACKEND, PYTHONIOENCODING="utf-8")
-    proc = subprocess.run(cmd, cwd=BACKEND, capture_output=True, env=env, timeout=300)
+    try:
+        proc = subprocess.run(cmd, cwd=BACKEND, capture_output=True, env=env, timeout=tempo * 2 + 120)
+    except subprocess.TimeoutExpired:
+        return None, "o gerador passou do tempo e foi interrompido"
     saida_texto = proc.stdout.decode("utf-8", "replace")
     erro = proc.stderr.decode("utf-8", "replace")
     if "No module named 'ortools'" in erro:
         return None, "o ortools não está instalado no .venv (pip install -r backend/requirements.txt)"
-    if proc.returncode not in (0, 1):
-        return None, (erro or saida_texto).strip()[-400:]
-    resumo = next((l[len("Resultado: "):] for l in saida_texto.splitlines() if l.startswith("Resultado: ")), "")
+    # O gerador sai com 1 tanto na escala com pendências quanto num erro inesperado (traceback do Python):
+    # só a linha "Resultado:" prova que ele terminou e gravou a escala.
+    resumo = next((l[len("Resultado: "):] for l in saida_texto.splitlines() if l.startswith("Resultado: ")), None)
+    if proc.returncode not in (0, 1) or resumo is None:
+        return None, f"código {proc.returncode}: " + (erro or saida_texto).strip()[-400:]
     return resumo, ""
 
 
@@ -478,6 +484,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     loja = args.loja or (base.loja_id if base else "L004")
     periodo = base.periodo if base else Periodo(dt.date(2027, 3, 1), dt.date(2027, 3, 28))
 
+    # O gerador roda com cwd=backend/: os caminhos precisam ser absolutos para valer a partir de onde o usuário está
+    args.escala = os.path.abspath(args.escala)
+    args.saida = os.path.abspath(args.saida) if args.saida else None
     pasta = os.path.abspath(args.dados or pasta_dados())
     saida = args.saida or args.escala
     if args.simular:
@@ -526,7 +535,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     resumo, erro = ajustar(pasta, loja, periodo, args.escala if base is not None else None, saida, args.tempo)
     if resumo is None:
         print(f"  não consegui rodar o gerador: {erro}")
-        return 0
+        if args.simular:
+            print("  Na simulação, só a cópia temporária foi alterada; o repositório continua como estava.")
+        else:
+            print("  A ocorrência ficou gravada, mas a escala NÃO foi ajustada. Corrija o problema e rode: "
+                  "python -m gerador --base ../saida/escala.json (a partir de backend/)")
+        return 1
     nova = ler_escala_de_arquivo(saida)
     print(f"  gravada em {saida}")
     print(f"  resultado: {resumo}")

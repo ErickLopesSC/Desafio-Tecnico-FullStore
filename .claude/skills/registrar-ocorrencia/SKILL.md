@@ -64,6 +64,10 @@ Quando registra, ele imprime 4 partes:
    entra e quem sai. Essa é a **resposta de quem cobre**, inclusive quando a solução é uma cadeia de trocas que a parte 3
    não enxerga. No fim vêm os pontos de atenção que sobraram, e nenhum quer dizer `[]` no `verificar.cmd`.
 
+Se a parte 4 disser "não consegui rodar o gerador" (código 1), **a ocorrência ficou gravada, mas a escala não foi
+ajustada**. Num fato real, o `saida/escala.json` ficou desatualizado em relação aos dados. Resolva a causa mostrada
+e rode `python -m gerador --base ../saida/escala.json` a partir de `backend/`.
+
 ## Passo 4: responder
 
 Responda em português claro, nesta ordem:
