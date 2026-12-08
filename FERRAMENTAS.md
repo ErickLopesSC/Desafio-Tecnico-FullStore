@@ -14,7 +14,7 @@ O registro abaixo (tipo, origem, o que faz e onde foi usado) é mantido junto co
 | [`validar-contrato`](#validar-contrato) | Skill | Criada neste projeto | Em uso |
 | [`qa-entrega`](#qa-entrega) | Skill | Criada neste projeto | Planejada (Fase 2) |
 | [`registrar-ocorrencia`](#registrar-ocorrencia) | Skill | Criada neste projeto | Planejada (Fase 2) |
-| [`feature-dev`](#feature-dev) | Plugin | Diretório de plugins da Anthropic | Instalado, ainda não usado |
+| [`feature-dev`](#feature-dev) | Plugin | Diretório de plugins da Anthropic | Em uso (`code-reviewer` na Fase 1) |
 | [`frontend-design`](#frontend-design) | Plugin | Diretório de plugins da Anthropic | Instalado, ainda não usado |
 | [`typescript-lsp`](#typescript-lsp) | Plugin | Plugins oficiais do Claude Code | Instalado, ainda não usado |
 | [`terminar`](#terminar) | Skill | Modelo do desafio | Planejada (encerramento) |
@@ -34,7 +34,9 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
 - **Criada em:** 07/12/2026, no commit `628e98d`.
 - **Onde foi usada:**
   - 07/12/2026: o `capacidade.py` confirmou a semana 2 no limite (43 exigidos, 43 de capacidade) e os sábados 13 e 20 sem sobra.
-  - A usar nas Fases 1 e 2: o verificador, o gerador e os testes seguem o texto da skill.
+  - 07/12/2026, Fase 1: carregada antes de escrever o núcleo. O modelo, a leitura dos dados, as regras e os testes seguem as seções 1 a 3, 7 e 9 da skill (commits `b10e9d8` e `5e4a7a0`).
+  - Os testes mostraram que a seção 7 (quem pode cobrir) não considerava a troca de folga ao contar os dias seguidos. A skill foi corrigida no mesmo commit do código (`5e4a7a0`).
+  - A usar na Fase 2: o gerador segue a seção 6.
 - **Alternativas que existiam:**
   - Deixar as regras só no código e nos comentários.
   - Confiar na conversa com a IA, que se perde ao trocar de sessão ou de máquina.
@@ -50,7 +52,8 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
 - **Criada em:** 07/12/2026, no commit `cf58252`.
 - **Onde foi usada:**
   - 07/12/2026: testada com o exemplo do contrato, com uma escala válida da L004 e com arquivos quebrados de propósito.
-  - A usar na Fase 1 (`verificar.cmd`), na Fase 2 (`saida/escala.json`) e no `qa-entrega`.
+  - 07/12/2026, Fase 1: rodou o `verificar.cmd` numa escala da L004 com erros de propósito e confirmou que a saída segue o contrato: 130 pontos de 6 tipos, 0 erros. Ela precisou de um ajuste para rodar o `cmd` como num terminal comum (commit `acb6dcd`).
+  - A usar na Fase 2 (`saida/escala.json`) e no `qa-entrega`.
 - **Alternativas que existiam:**
   - Conferir o formato a olho.
   - Confiar só nos testes automatizados, que verificam a lógica e não o formato da entrega.
@@ -103,7 +106,10 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
   - `code-architect`: uma vez, no início da Fase 3, para desenhar a API e os tipos do frontend a partir do núcleo pronto.
   - `code-reviewer`: no fim das Fases 1, 2, 3 e 4, sobre o código da fase. As correções viram commits novos.
   - O fluxo completo `/feature-dev` **não** será usado, porque repetiria a descoberta e a arquitetura que o plano já fez.
-- **Onde foi usado:** ainda não.
+- **Onde foi usado:**
+  - 07/12/2026, fim da Fase 1: o agente `code-reviewer` revisou, só lendo o código, o núcleo, as regras e o `verificar.cmd` (commits `b10e9d8`, `5e4a7a0` e `acb6dcd`). Ele não achou bug no código de produção. Apontou:
+    - dois testes da regra 3 que passavam sem testar o que diziam, corrigidos em `654ccdb`;
+    - uma leitura de CSV que quebrava com colunas a mais, corrigida em `e71b89a`.
 - **Por que escolhi:**
 
   Escolhi esse plugin para facilitar e melhorar o desnvolvimento geral do projeto, principalmente a parte do backend, mas também o front.
