@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import type { Colaborador, Ocorrencia, TipoOcorrencia } from "./api";
+import type { Colaborador, Ocorrencia, Simulacao, TipoOcorrencia } from "./api";
 import { DIAS_SEMANA, api, curta } from "./api";
 
 interface Props {
@@ -8,6 +8,7 @@ interface Props {
   inicio: string;
   temAlteracoesNaoSalvas: boolean;
   onRegistrado: () => void;
+  onSimulado?: (simulacao: Simulacao) => void;
 }
 
 const TIPOS: { valor: TipoOcorrencia; rotulo: string }[] = [
@@ -28,7 +29,7 @@ function dataBr(iso: string | null): string {
   return `${d}/${m}/${a}`;
 }
 
-export function Colaboradores({ colaboradores, inicio, temAlteracoesNaoSalvas, onRegistrado }: Props) {
+export function Colaboradores({ colaboradores, inicio, temAlteracoesNaoSalvas, onRegistrado, onSimulado }: Props) {
   const [tipo, setTipo] = useState<TipoOcorrencia>("afastamento");
   const [colaborador, setColaborador] = useState(colaboradores[0]?.id ?? "");
   const [dataInicio, setDataInicio] = useState(inicio);
@@ -78,6 +79,7 @@ export function Colaboradores({ colaboradores, inicio, temAlteracoesNaoSalvas, o
       const resposta = await api.ocorrencia(pedido);
       setRelatorio(resposta.relatorio);
       if (!simular) onRegistrado();
+      else if (resposta.simulacao && onSimulado) onSimulado(resposta.simulacao); // mostra a escala simulada na grade
     } catch (e) {
       setErro(e instanceof Error ? e.message : String(e));
     } finally {

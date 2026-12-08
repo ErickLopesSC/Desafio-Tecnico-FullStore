@@ -87,9 +87,17 @@ export interface Ocorrencia {
   simular?: boolean;
 }
 
+export interface Simulacao {
+  colaboradores: Colaborador[];
+  escala: Escala;
+  pontos: Ponto[];
+  cobertura: Record<string, Cobertura>;
+}
+
 export interface Relatorio {
   relatorio: string;
   codigo: number;
+  simulacao?: Simulacao | null;
 }
 
 async function chamar<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {

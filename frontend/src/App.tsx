@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Candidato, Cobertura, Colaborador, Escala, Estado, Ponto } from "./api";
+import type { Candidato, Cobertura, Colaborador, Escala, Estado, Ponto, Simulacao } from "./api";
 import { DIAS_SEMANA, api, curta, diaDaSemana } from "./api";
 import { Colaboradores } from "./Colaboradores";
 import { Grade } from "./Grade";
@@ -27,6 +27,7 @@ export default function App() {
   const [estado, setEstado] = useState<Estado | null>(null);
   const [escala, setEscala] = useState<Escala | null>(null);
   const [salva, setSalva] = useState<Escala | null>(null); // a escala de saida/escala.json, para destacar o que mudou
+  const [simulacao, setSimulacao] = useState<Simulacao | null>(null); // escala de uma ocorrência só simulada
   const [pontos, setPontos] = useState<Ponto[]>([]);
   const [cobertura, setCobertura] = useState<Record<string, Cobertura>>({});
   const [sujo, setSujo] = useState(false);
@@ -196,7 +197,44 @@ export default function App() {
         </p>
       )}
 
-      {aba === "escala" ? (
+      {aba === "escala" && simulacao ? (
+        <>
+          <div className="aviso ok" role="status">
+            <strong>Simulação: nada foi gravado.</strong> Em lilás, o que mudaria em relação à escala da tela.{" "}
+            {simulacao.pontos.length === 0
+              ? "A escala simulada não tem pontos de atenção."
+              : `A escala simulada tem ${simulacao.pontos.length} ponto(s) de atenção.`}{" "}
+            <button type="button" className="botao" onClick={() => setSimulacao(null)}>
+              Voltar à escala atual
+            </button>
+          </div>
+          <ul className="legenda" aria-label="Legenda">
+            <li><span className="amostra trabalha" /> Trabalha</li>
+            <li><span className="amostra folga" /> Folga</li>
+            <li><span className="amostra indisp" /> Não pode trabalhar</li>
+            <li><span className="amostra trabalha alterada" /> Passaria a trabalhar</li>
+            <li><span className="amostra folga alterada" /> Passaria a folgar</li>
+          </ul>
+          <Grade
+            dias={dias}
+            colaboradores={simulacao.colaboradores}
+            escala={simulacao.escala}
+            salva={escala}
+            cobertura={simulacao.cobertura}
+            pontosPorPessoa={{}}
+            diaSelecionado={null}
+            onAlternar={() => undefined}
+            onEscolherDia={() => undefined}
+          />
+          {simulacao.pontos.length > 0 && (
+            <ul>
+              {simulacao.pontos.map((p, i) => (
+                <li key={i}>{p.mensagem}</li>
+              ))}
+            </ul>
+          )}
+        </>
+      ) : aba === "escala" ? (
         <>
           <div className="barra">
             <div className="acoes">
@@ -295,6 +333,10 @@ export default function App() {
           inicio={estado.periodo.inicio}
           temAlteracoesNaoSalvas={sujo}
           onRegistrado={() => void carregar()}
+          onSimulado={(s) => {
+            setSimulacao(s);
+            setAba("escala");
+          }}
         />
       )}
     </main>

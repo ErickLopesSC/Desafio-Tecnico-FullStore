@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+import re
 import subprocess
 import sys
 from typing import List, Optional
@@ -201,7 +202,32 @@ def registrar(ocorrencia: Ocorrencia) -> dict:
     erro = proc.stderr.decode("utf-8", "replace").strip()
     if proc.returncode == 2:
         raise HTTPException(422, erro.replace("registrar: ", "", 1) or "pedido recusado")
-    return {"relatorio": relatorio + (f"\n\n{erro}" if erro else ""), "codigo": proc.returncode}
+    return {"relatorio": relatorio + (f"\n\n{erro}" if erro else ""), "codigo": proc.returncode,
+            "simulacao": simulacao(relatorio) if ocorrencia.simular and proc.returncode == 0 else None}
+
+
+def simulacao(relatorio: str) -> Optional[dict]:
+    """A escala simulada, para a tela mostrar na grade: o registrar.py diz onde gravou a cópia dos dados e a escala."""
+    pasta = re.search(r"Cópia dos dados em (.+)", relatorio)
+    gravada = re.search(r"gravada em (.+)", relatorio)
+    if not pasta or not gravada:
+        return None
+    escala = ler_escala_de_arquivo(gravada.group(1).strip())
+    dados = carregar_loja(escala.loja_id, pasta.group(1).strip())
+    dias = escala.periodo.dias()
+    return {
+        "colaboradores": [{
+            "id": p.id, "nome": p.nome, "cargo": p.cargo, "carga": p.carga, "escala_nome": p.escala_nome,
+            "admissao": p.admissao.isoformat(),
+            "desligamento": p.desligamento.isoformat() if p.desligamento else None,
+            "anotacao": p.anotacao, "folgas_fixas": sorted(p.folgas_fixas),
+            "indisponivel": {d.isoformat(): p.motivo_indisponivel(d) for d in dias if not p.disponivel(d)},
+        } for p in dados.colaboradores.values()],
+        "escala": escala.para_json(),
+        "pontos": verificar(escala, dados),
+        "cobertura": {d.isoformat(): {"presentes": len(presentes(escala, dados, d)), "minimo": dados.loja.minimo(d)}
+                      for d in dias},
+    }
 
 
 # ---------------------------------------------------------------- frontend compilado
