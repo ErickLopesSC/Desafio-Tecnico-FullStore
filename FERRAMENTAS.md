@@ -12,9 +12,9 @@ O registro abaixo (tipo, origem, o que faz e onde foi usado) é mantido junto co
 | --- | --- | --- | --- |
 | [`regras-escala`](#regras-escala) | Skill | Criada neste projeto | Em uso |
 | [`validar-contrato`](#validar-contrato) | Skill | Criada neste projeto | Em uso |
-| [`qa-entrega`](#qa-entrega) | Skill | Criada neste projeto | Planejada (Fase 2) |
-| [`registrar-ocorrencia`](#registrar-ocorrencia) | Skill | Criada neste projeto | Planejada (Fase 2) |
-| [`feature-dev`](#feature-dev) | Plugin | Diretório de plugins da Anthropic | Em uso (`code-reviewer` na Fase 1) |
+| [`qa-entrega`](#qa-entrega) | Skill | Criada neste projeto | Criada e testada; o uso de verdade é no encerramento |
+| [`registrar-ocorrencia`](#registrar-ocorrencia) | Skill | Criada neste projeto | Em uso |
+| [`feature-dev`](#feature-dev) | Plugin | Diretório de plugins da Anthropic | Em uso (`code-reviewer` nas Fases 1 e 2) |
 | [`frontend-design`](#frontend-design) | Plugin | Diretório de plugins da Anthropic | Instalado, ainda não usado |
 | [`typescript-lsp`](#typescript-lsp) | Plugin | Plugins oficiais do Claude Code | Instalado, ainda não usado |
 | [`terminar`](#terminar) | Skill | Modelo do desafio | Planejada (encerramento) |
@@ -36,7 +36,8 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
   - 07/12/2026: o `capacidade.py` confirmou a semana 2 no limite (43 exigidos, 43 de capacidade) e os sábados 13 e 20 sem sobra.
   - 07/12/2026, Fase 1: carregada antes de escrever o núcleo. O modelo, a leitura dos dados, as regras e os testes seguem as seções 1 a 3, 7 e 9 da skill (commits `b10e9d8` e `5e4a7a0`).
   - Os testes mostraram que a seção 7 (quem pode cobrir) não considerava a troca de folga ao contar os dias seguidos. A skill foi corrigida no mesmo commit do código (`5e4a7a0`).
-  - A usar na Fase 2: o gerador segue a seção 6.
+  - 07/12/2026, Fase 2: o gerador CP-SAT segue a seção 6 (commit `6fa3512`). No mesmo commit, a seção 6 ganhou a ordem real do objetivo, a busca determinística e o modo flexível para quando não há solução.
+  - O `capacidade.py` passou a ser chamado pela `registrar-ocorrencia`, para comparar a capacidade antes e depois de cada ocorrência (commit `6b6c21f`).
 - **Alternativas que existiam:**
   - Deixar as regras só no código e nos comentários.
   - Confiar na conversa com a IA, que se perde ao trocar de sessão ou de máquina.
@@ -53,7 +54,8 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
 - **Onde foi usada:**
   - 07/12/2026: testada com o exemplo do contrato, com uma escala válida da L004 e com arquivos quebrados de propósito.
   - 07/12/2026, Fase 1: rodou o `verificar.cmd` numa escala da L004 com erros de propósito e confirmou que a saída segue o contrato: 130 pontos de 6 tipos, 0 erros. Ela precisou de um ajuste para rodar o `cmd` como num terminal comum (commit `acb6dcd`).
-  - A usar na Fase 2 (`saida/escala.json`) e no `qa-entrega`.
+  - 07/12/2026, Fase 2: conferiu o `saida/escala.json` gerado antes do commit `92af702`. As seções 1 e 2 deram 0 erros e 0 avisos, e o `verificar.cmd` imprimiu `[]`.
+  - Passou a ser chamada pela `qa-entrega` (commit `2973dc9`) e é indicada no fim da `registrar-ocorrencia`.
 - **Alternativas que existiam:**
   - Conferir o formato a olho.
   - Confiar só nos testes automatizados, que verificam a lógica e não o formato da entrega.
@@ -63,15 +65,22 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
 
 ### `qa-entrega`
 
-- **O que faz (planejado):** é um checklist de qualidade que o Erick roda com `/qa-entrega` antes do `/terminar`. Ele não altera nada e devolve uma tabela de OK e FALHA. Confere:
-  - os testes;
-  - o gerador e o verificador (`[]`);
+- **O que faz:** é um checklist de qualidade que o Erick roda com `/qa-entrega` antes do `/terminar`. Só roda quando ele digita o comando (`disable-model-invocation`). Não altera nada e devolve uma tabela de OK, AVISO e FALHA. O script `qa.py` confere:
+  - os arquivos da entrega;
+  - os testes (pytest);
+  - o `verificar.cmd saida\escala.json`, que precisa imprimir `[]`;
   - a `validar-contrato`;
-  - o build do frontend e o do Docker;
-  - os passos do README;
-  - o `git status`.
-- **Criada em:** ainda não. Será criada no fim da Fase 2, quando os comandos que ela usa existirem.
-- **Onde foi usada:** ainda não.
+  - se o gerador ainda produz a escala entregue;
+  - o build do frontend e o do Docker, que ficam como PULADO enquanto não existem;
+  - o `git status`;
+  - se há segredos entre os arquivos versionáveis;
+  - as seções vazias do `DECISOES.md` e do `FERRAMENTAS.md`.
+
+  A IA confere à parte, lendo, os passos do README e os prompts.
+- **Criada em:** 07/12/2026, no commit `2973dc9`.
+- **Onde foi usada:**
+  - 07/12/2026: testada ao ser criada. Com a escala atual, deu 0 falhas e 3 avisos esperados (git, `DECISOES.md` e `FERRAMENTAS.md`). Com uma escala quebrada numa pasta temporária, deu FALHA no `verificar.cmd`.
+  - O uso de verdade fica para o encerramento.
 - **Alternativas que existiam:** conferir tudo à mão antes de entregar. O `/terminar` só faz commit e push, sem conferir qualidade.
 - **Por que escolhi:**
 
@@ -79,14 +88,18 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
 
 ### `registrar-ocorrencia`
 
-- **O que faz (planejado):** é o procedimento para quando o gerente avisa de um atestado, férias, folga fixa, admissão, desligamento ou mudança de carga. Os passos:
-  1. Grava no CSV certo, no formato normalizado.
-  2. Valida os limites.
-  3. Mede a capacidade.
-  4. Refaz a escala com o mínimo de mudanças.
-  5. Diz quem pode cobrir.
-- **Criada em:** ainda não. Será criada no fim da Fase 2.
-- **Onde foi usada:** ainda não.
+- **O que faz:** é o procedimento para quando o gerente avisa de um atestado, férias, folga fixa, admissão, desligamento ou mudança de carga. O script `registrar.py` faz numa chamada:
+  1. Grava no CSV certo, no formato normalizado, sem mexer nas outras linhas.
+  2. Valida os limites do cadastro e recusa o que fere a regra, sem gravar nada.
+  3. Compara a capacidade antes e depois, com o `capacidade.py`.
+  4. Mostra os pontos de atenção que a escala atual ganhou e quem pode cobrir cada dia.
+  5. Refaz a escala com o mínimo de mudanças (`python -m gerador --base`) e lista quem entra e quem sai em cada dia.
+
+  Com `--simular`, faz tudo numa cópia temporária, para perguntas do tipo "e se...".
+- **Criada em:** 07/12/2026, no commit `6b6c21f`.
+- **Onde foi usada:**
+  - 07/12/2026: respondeu quem cobre o atestado da Sabrina (10 a 12/03). Numa cópia de `dados/` sem o atestado, gerou a escala que valeria sem ele, registrou o atestado por cima e mostrou as mudanças mínimas.
+  - Na mesma data, foi testada com recusas, com os 6 tipos de ocorrência numa cópia dos dados, com um atestado fictício, com um sábado impossível de cobrir e sem o `ortools`.
 - **Alternativas que existiam:** tratar cada ocorrência caso a caso na conversa, como foi feito com o atestado da Sabrina e a entrada do Otavio na primeira sessão.
 - **Por que escolhi:**
 
@@ -110,6 +123,13 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
   - 07/12/2026, fim da Fase 1: o agente `code-reviewer` revisou, só lendo o código, o núcleo, as regras e o `verificar.cmd` (commits `b10e9d8`, `5e4a7a0` e `acb6dcd`). Ele não achou bug no código de produção. Apontou:
     - dois testes da regra 3 que passavam sem testar o que diziam, corrigidos em `654ccdb`;
     - uma leitura de CSV que quebrava com colunas a mais, corrigida em `e71b89a`.
+  - 07/12/2026, fim da Fase 2: o `code-reviewer` revisou, só lendo o código, o gerador CP-SAT, os testes dele e os scripts das skills `qa-entrega` e `registrar-ocorrencia` (commits `6fa3512` a `6b6c21f`). Ele conferiu as restrições e os pesos do modelo e não achou erro grave. Os achados confirmados viraram commits:
+    - o gerador tratava "o tempo acabou" como "não há solução", corrigido em `09bd434`;
+    - o teste da loja sem domingo passava sem testar nada, o que foi confirmado tirando a regra numa cópia do código, corrigido em `d1e1d58`;
+    - a `registrar-ocorrencia` lia um erro do gerador como sucesso e não aceitava caminhos relativos, corrigida em `6784903`;
+    - a `qa-entrega` dava dois OK falsos (contrato com 10 avisos e branch sem upstream), corrigida em `143ec3a`.
+  - Um achado de baixa gravidade ficou sem mudança: os pesos do objetivo foram calculados para lojas de até cerca de 37 pessoas. A L004 tem 12.
+  - Na mesma revisão, a suspeita sobre o teste das folgas emendadas não se confirmou: o teste falha quando o peso vai a zero.
 - **Por que escolhi:**
 
   Escolhi esse plugin para facilitar e melhorar o desnvolvimento geral do projeto, principalmente a parte do backend, mas também o front.
