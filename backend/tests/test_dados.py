@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-import datetime as dt
-import os
+import json
 
 import pytest
 
 from apoio import dia, escrever_csv
-from escala.dados import DadosInvalidos, EscalaInvalida, carregar_loja, ler_escala, ler_escala_de_bytes
+from escala.dados import (DadosInvalidos, EscalaInvalida, carregar_loja, gravar_escala, ler_escala,
+                          ler_escala_de_arquivo, ler_escala_de_bytes)
 from escala.modelo import Periodo
 
 
@@ -187,6 +187,17 @@ def test_escala_de_bytes_com_bom_e_json_invalido():
     assert escala.periodo == Periodo(dia(1), dia(2))
     with pytest.raises(EscalaInvalida, match="JSON"):
         ler_escala_de_bytes(b"{nada")
+
+
+def test_gravar_e_ler_a_escala_de_volta(tmp_path):
+    escala = ler_escala({"loja": "L004", "inicio": "2027-03-01", "fim": "2027-03-03",
+                         "trabalham": {"2027-03-02": ["C0031", "C0030"]}})
+    caminho = str(tmp_path / "sub" / "escala.json")
+    gravar_escala(escala, caminho)
+    texto = open(caminho, encoding="utf-8").read()
+    assert '"2027-03-02": ["C0030", "C0031"]' in texto  # uma linha por dia
+    assert json.loads(texto) == escala.para_json()
+    assert ler_escala_de_arquivo(caminho).para_json() == escala.para_json()
 
 
 def test_para_json_lista_todas_as_datas_do_periodo():

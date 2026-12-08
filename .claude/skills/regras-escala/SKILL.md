@@ -105,16 +105,16 @@ Detalhes que costumam gerar dúvida:
 | Regra 2 | toda janela de 6 dias seguidos dentro do período: `Σ x <= 5` |
 | Regra 3 | `Σ x[p, domingos] <= nº de domingos − 1`. Fica de fora quem já tem algum domingo indisponível |
 
-**Objetivo**, com pesos e em ordem de importância:
+**Objetivo**, com pesos e em ordem de importância. Cada nível pesa mais que o máximo possível de todos os níveis abaixo dele:
 
-1. Penalizar quanto falta para `T` em cada semana parcial, para manter a proporção.
-2. Equilibrar os domingos trabalhados entre as pessoas.
-3. Com peso leve, preferir as duas folgas da semana emendadas.
-4. No modo `base`, que ajusta uma escala existente, minimizar as células alteradas.
+1. **Só no modo `base`**, que ajusta uma escala existente: minimizar as células alteradas. Esse termo vem primeiro, para que um ajuste depois de um atestado não reorganize o mês inteiro só para emendar folgas.
+2. Penalizar quanto falta para `T` em cada semana parcial, para manter a proporção.
+3. Equilibrar os domingos trabalhados entre as pessoas, minimizando o máximo por pessoa.
+4. Com peso leve, preferir folgas emendadas (pares de dias seguidos de folga).
 
-**Execução:** limite de 10 s e seed fixa.
+**Execução:** limite de 10 s, seed fixa e busca intercalada (`interleave_search`), que é determinística: a mesma entrada gera a mesma escala. A L004 sai ótima em cerca de 6 s.
 
-**Sem solução:** o solver roda de novo com a cobertura como restrição suave, minimizando o déficit. Ele devolve a melhor escala possível, e o verificador mostra os pontos de atenção. Nunca levante uma exceção para o usuário.
+**Sem solução:** o solver roda de novo no modo de reserva, com a cobertura (regra 4) e a carga semanal (regra 1) como restrições suaves e penalidade acima de todos os outros termos. As regras 2, 3, 5 e 6 continuam duras. Como a escala vazia é sempre viável nesse modo, sempre sai uma escala, e o verificador mostra os pontos de atenção. Nunca levante uma exceção para o usuário.
 
 **Exemplo de teto proporcional:** a Sabrina tem atestado de 10 a 12/03 e fica com 4 dias disponíveis na semana 2. O teto é round_half_up(5 × 4/7) = round_half_up(2,86) = **3**.
 

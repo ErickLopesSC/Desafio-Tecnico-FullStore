@@ -175,6 +175,31 @@ def ler_escala(conteudo: object) -> Escala:
     return Escala(loja_id=loja.strip(), periodo=periodo, trabalham=trabalham)
 
 
+def escala_para_texto(escala: Escala) -> str:
+    """JSON do CONTRATO.md, seção 1, com uma linha por dia (fácil de ler e de comparar no git)."""
+    conteudo = escala.para_json()
+    dias = ",\n".join(f'    "{dia}": {json.dumps(ids)}' for dia, ids in conteudo["trabalham"].items())
+    return (
+        "{\n"
+        f'  "loja": {json.dumps(conteudo["loja"])},\n'
+        f'  "inicio": "{conteudo["inicio"]}",\n'
+        f'  "fim": "{conteudo["fim"]}",\n'
+        '  "trabalham": {\n' + dias + "\n  }\n}\n"
+    )
+
+
+def gravar_escala(escala: Escala, caminho: str) -> None:
+    pasta = os.path.dirname(os.path.abspath(caminho))
+    os.makedirs(pasta, exist_ok=True)
+    with open(caminho, "w", encoding="utf-8", newline="\n") as arquivo:
+        arquivo.write(escala_para_texto(escala))
+
+
+def ler_escala_de_arquivo(caminho: str) -> Escala:
+    with open(caminho, "rb") as arquivo:
+        return ler_escala_de_bytes(arquivo.read())
+
+
 def ler_escala_de_bytes(bruto: bytes) -> Escala:
     try:
         conteudo = json.loads(bruto.decode("utf-8-sig"))
