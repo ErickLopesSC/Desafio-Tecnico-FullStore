@@ -84,9 +84,9 @@ O gerador usa o **CP-SAT do OR-Tools**. Cada dia de cada pessoa vira uma variáv
   - folga fixa.
 - **Clique numa célula** para alternar entre trabalha e folga. Os pontos de atenção e a linha de cobertura
   (presentes/mínimo) se atualizam na hora.
-- O que foi mudado e ainda não foi salvo aparece **em rosa**:
-  - um dia de trabalho novo fica rosa cheio;
-  - uma folga nova fica rosa claro.
+- O que foi mudado e ainda não foi salvo aparece **em lilás**:
+  - um dia de trabalho novo fica lilás cheio;
+  - uma folga nova fica lilás claro.
 
   Depois de **Salvar**, volta à cor normal: roxo para trabalho, branco para folga.
 - **Clique num dia da linha de cobertura**, de preferência um que esteja abaixo do mínimo, para ver **quem pode cobrir**

@@ -2,11 +2,11 @@
    o resto fica quieto. Bahnschrift (DIN, de sinalização) vem com o Windows; os outros sistemas usam a fonte padrão. */
 
 :root {
-  --tinta: #1c2733;
-  --tinta-suave: #4a5868;
-  --papel: #f6f8fa;
+  --tinta: #221a33;
+  --tinta-suave: #5b5270;
+  --papel: #f8f7fc;
   --branco: #ffffff;
-  --linha: #d3dae2;
+  --linha: #ddd6ea;
   --turno: #6d28d9;
   --turno-escuro: #5b21b6;
   --domingo: #f1edf9;
@@ -16,9 +16,9 @@
   --fixa-fundo: #fff1dc;
   --ok: #1e7a46;
   --ok-fundo: #e6f4ec;
-  --foco: #2563eb;
-  --novo: #db2777;
-  --novo-fundo: #fce7f3;
+  --foco: #7c3aed;
+  --novo: #a78bfa;
+  --novo-fundo: #ede9fe;
   --fonte: "Bahnschrift", "Segoe UI", system-ui, -apple-system, sans-serif;
   color-scheme: light;
 }
@@ -112,11 +112,11 @@ h3 { font-size: 16px; margin: 12px 0 6px; }
 }
 .celula.trabalha, .amostra.trabalha { background: var(--turno); }
 .celula.trabalha:hover { background: var(--turno-escuro); }
-.celula.folga:hover, .celula.fixa:hover { background: #ede9fe; }
+.celula.folga:hover, .celula.fixa:hover { background: #f5f3ff; }
 .celula.fixa, .amostra.fixa { background: var(--fixa-fundo); }
 .celula.fixa-escalado, .amostra.fixa-escalado { background: var(--fixa); color: var(--branco); }
 .celula.indisp, .amostra.indisp {
-  background: repeating-linear-gradient(135deg, #c9d1da 0 3px, #eef1f4 3px 7px);
+  background: repeating-linear-gradient(135deg, #d6cfe4 0 3px, #f3f0f8 3px 7px);
   cursor: not-allowed;
 }
 .celula.indisp-escalado, .amostra.indisp-escalado {
