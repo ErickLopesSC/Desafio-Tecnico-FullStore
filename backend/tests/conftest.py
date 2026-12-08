@@ -17,12 +17,13 @@ Pessoa = Tuple[str, str, str, str]  # (id, admissão, desligamento, carga)
 def criar_loja(tmp_path):
     """Monta a loja L999 numa pasta temporária e devolve os DadosLoja.
 
-    Por padrão, a cobertura é 1 por dia, para isolar as outras regras.
+    Por padrão, a cobertura é 0 em todos os dias, para isolar as outras regras. Os testes da regra 4 passam a
+    cobertura que querem.
     """
 
     def criar(
         pessoas: Sequence[Pessoa] = (("C1", "2020-01-01", "", "5"),),
-        cobertura: Sequence[int] = (1, 1, 1, 1, 1, 1, 1),
+        cobertura: Sequence[int] = (0, 0, 0, 0, 0, 0, 0),
         ferias: Sequence[Tuple[str, str, str]] = (),
         afastamentos: Sequence[Tuple[str, str, str, str]] = (),
         folgas: Sequence[Tuple[str, str]] = (),

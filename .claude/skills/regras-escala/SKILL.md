@@ -124,9 +124,17 @@ Para um dia `d` abaixo do mínimo, liste cada pessoa que atende a todas as condi
 - está disponível em `d`;
 - não trabalha em `d`;
 - não tem folga fixa no dia da semana de `d`;
-- não chegaria a 6 dias seguidos se trabalhasse em `d`.
+- não ficaria sem domingo de folga, se `d` for domingo;
+- não chegaria a 6 dias seguidos, **considerando a troca**. Quem trabalha de 02 a 06 pode cobrir o dia 01 se folgar num desses dias.
 
-Para cada uma, sugira uma **troca** na mesma semana: um dia em que ela trabalha e em que a cobertura tem sobra (pessoas válidas > mínimo). Assim a regra 1 continua valendo. Se não houver troca, informe que a semana dela ficaria com um dia a mais. A decisão é do gerente.
+Para cada uma, sugira **trocas** na mesma semana: dias em que ela trabalha, em que a cobertura tem sobra (pessoas válidas > mínimo) e em que a folga nova mantém a sequência em até 5 dias. Assim as regras 1 e 2 continuam valendo.
+
+Cada candidato recebe um `efeito`:
+- `troca`: existe pelo menos uma troca possível.
+- `semana_parcial`: a regra 1 não vale para a pessoa nessa semana, então basta trabalhar no dia.
+- `dia_a_mais`: não há troca possível, e a semana dela ficaria com um dia a mais.
+
+Os candidatos vêm nessa ordem. A decisão é do gerente.
 
 ## 8. Diagnóstico de capacidade (`capacidade.py`)
 
