@@ -97,7 +97,8 @@ def contrato() -> Resultado:
     if proc.returncode != 0:
         erros = [l.strip() for l in linhas if l.startswith("ERRO")]
         return ("Contrato (skill validar-contrato)", "FALHA", "; ".join(erros)[:300] or resumo)
-    return ("Contrato (skill validar-contrato)", "AVISO" if "0 aviso" not in resumo else "OK", resumo)
+    sem_aviso = re.search(r"(?<!\d)0 aviso", resumo)  # "10 aviso(s)" não conta como zero
+    return ("Contrato (skill validar-contrato)", "OK" if sem_aviso else "AVISO", resumo)
 
 
 def escala_atualizada() -> Resultado:
@@ -149,14 +150,21 @@ def docker() -> Resultado:
 def git() -> Resultado:
     proc = rodar(["git", "status", "--porcelain"])
     pendentes = [l[3:] for l in proc.stdout.decode("utf-8", "replace").splitlines() if l.strip()]
-    status = rodar(["git", "status", "-sb"]).stdout.decode("utf-8", "replace").splitlines()
-    adiantado = re.search(r"ahead (\d+)", status[0]) if status else None
     detalhes = []
     if pendentes:
         detalhes.append(f"{len(pendentes)} arquivo(s) sem commit: {', '.join(pendentes[:6])}"
                         + (" ..." if len(pendentes) > 6 else ""))
-    if adiantado:
-        detalhes.append(f"{adiantado.group(1)} commit(s) ainda não enviados (o /terminar envia)")
+    # Compara com o remoto de verdade: sem upstream, ou atrás dele, não dá para dizer "enviado"
+    contagem = rodar(["git", "rev-list", "--left-right", "--count", "@{u}...HEAD"])
+    if contagem.returncode != 0:
+        detalhes.append("a branch não tem upstream no GitHub (o /terminar faz o push com -u)")
+    else:
+        atras, adiante = (int(n) for n in contagem.stdout.decode().split())
+        if adiante:
+            detalhes.append(f"{adiante} commit(s) ainda não enviados (o /terminar envia)")
+        if atras:
+            detalhes.append(f"{atras} commit(s) do remoto que não estão aqui: o push do /terminar vai falhar. "
+                            "Traga com git pull antes")
     return ("Git", "AVISO" if detalhes else "OK", "; ".join(detalhes) or "tudo commitado e enviado")
 
 

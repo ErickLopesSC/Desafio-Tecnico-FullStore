@@ -32,7 +32,7 @@ escreve em `frontend/dist`, ignorado pelo git). O código de saída é 1 se houv
 | Escala entregue x dados atuais | gera de novo com `python -m gerador` e compara com `saida/escala.json` | nunca: a diferença é AVISO, porque pode ser um ajuste manual do gerente |
 | Build do frontend | `npm run build` em `frontend/` (roda `npm ci` antes, se faltar `node_modules`) | erro de build ou de tipo |
 | Build do Docker | `docker compose build`. Fica PULADO se o Docker não estiver rodando | erro de build |
-| Git | arquivos sem commit e commits não enviados | nunca: é AVISO, porque o `/terminar` faz o commit e o push |
+| Git | arquivos sem commit, commits não enviados, branch sem upstream ou atrás do remoto | nunca: é AVISO, porque o `/terminar` faz o commit e o push (mas atrás do remoto o push falha: traga antes com `git pull`) |
 | Segredos | `.env`, chaves e credenciais entre os arquivos que iriam para o git | achou algum |
 | `DECISOES.md` | seções que ainda só têm o comentário-guia | nunca: é AVISO, porque o arquivo é do Erick |
 | `FERRAMENTAS.md` | campos "Por que escolhi" vazios e ferramentas ainda "Planejadas" no resumo (menos o `terminar`) | nunca: é AVISO |
