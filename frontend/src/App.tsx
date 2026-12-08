@@ -26,6 +26,7 @@ function copiar(escala: Escala): Escala {
 export default function App() {
   const [estado, setEstado] = useState<Estado | null>(null);
   const [escala, setEscala] = useState<Escala | null>(null);
+  const [salva, setSalva] = useState<Escala | null>(null); // a escala de saida/escala.json, para destacar o que mudou
   const [pontos, setPontos] = useState<Ponto[]>([]);
   const [cobertura, setCobertura] = useState<Record<string, Cobertura>>({});
   const [sujo, setSujo] = useState(false);
@@ -54,6 +55,7 @@ export default function App() {
       const novo = await api.estado();
       setEstado(novo);
       setEscala(novo.escala);
+      setSalva(novo.escala);
       setPontos(novo.pontos);
       setSujo(false);
       setDiaSelecionado(null);
@@ -139,6 +141,7 @@ export default function App() {
     try {
       const resultado = await api.salvar(escala);
       setPontos(resultado.pontos);
+      setSalva(copiar(escala));
       setSujo(false);
       setAviso({
         tipo: "ok",
@@ -222,12 +225,15 @@ export default function App() {
             <li><span className="amostra indisp" /> Não pode trabalhar (férias, atestado, fora do contrato)</li>
             <li><span className="amostra fixa-escalado" /> Escalado na folga fixa</li>
             <li><span className="amostra indisp-escalado" /> Escalado sem poder trabalhar</li>
+            <li><span className="amostra trabalha alterada" /> Trabalho novo, ainda não salvo</li>
+            <li><span className="amostra folga alterada" /> Folga nova, ainda não salva</li>
           </ul>
 
           <Grade
             dias={dias}
             colaboradores={estado.colaboradores}
             escala={escala}
+            salva={salva}
             cobertura={cobertura}
             pontosPorPessoa={pontosPorPessoa}
             diaSelecionado={diaSelecionado}

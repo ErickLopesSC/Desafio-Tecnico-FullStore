@@ -5,6 +5,7 @@ interface Props {
   dias: string[];
   colaboradores: Colaborador[];
   escala: Escala;
+  salva: Escala | null; // escala salva: as células diferentes dela aparecem destacadas
   cobertura: Record<string, Cobertura>;
   pontosPorPessoa: Record<string, number>;
   diaSelecionado: string | null;
@@ -84,6 +85,8 @@ export function Grade(props: Props) {
                     estado = "fixa";
                     descricao = "folga fixa";
                   }
+                  const alterada = props.salva !== null && trabalha(props.salva, p.id, dia) !== escalado;
+                  if (alterada) descricao += escalado ? " (trabalho novo, não salvo)" : " (folga nova, não salva)";
                   const bloqueado = Boolean(motivo) && !escalado;
                   return (
                     <td
@@ -92,7 +95,7 @@ export function Grade(props: Props) {
                     >
                       <button
                         type="button"
-                        className={`celula ${estado}`}
+                        className={`celula ${estado}${alterada ? " alterada" : ""}`}
                         aria-pressed={escalado}
                         aria-label={`${p.nome}, ${curta(dia)} (${DIAS_SEMANA[semana]}): ${descricao}`}
                         title={`${curta(dia)}: ${descricao}`}
