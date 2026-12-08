@@ -258,8 +258,11 @@ def rodar_verificar(caminho: str, rel: Relatorio) -> Optional[str]:
     # Como a banca: a partir da raiz e, se possível, com o caminho relativo (ex.: saida\escala.json)
     relativo = os.path.relpath(absoluto, RAIZ)
     argumento = absoluto if relativo.startswith("..") else relativo
+    # Num terminal comum o cmd acha comandos na pasta atual; alguns ambientes (como o shell do Claude Code)
+    # desligam isso com NoDefaultCurrentDirectoryInExePath. Tirar a variável reproduz o terminal da banca.
+    ambiente = {k: v for k, v in os.environ.items() if k.lower() != "nodefaultcurrentdirectoryinexepath"}
     comeco = time.monotonic()
-    proc = subprocess.run(["cmd", "/c", "verificar.cmd", argumento], cwd=RAIZ, capture_output=True)
+    proc = subprocess.run(["cmd", "/c", "verificar.cmd", argumento], cwd=RAIZ, capture_output=True, env=ambiente)
     duracao = time.monotonic() - comeco
     if proc.returncode != 0:
         rel.erro(f"verificar.cmd saiu com código {proc.returncode}: {proc.stderr.decode('utf-8', 'replace').strip()}")
