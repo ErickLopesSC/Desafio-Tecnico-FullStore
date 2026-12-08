@@ -1,0 +1,3 @@
+# O núcleo (backend/escala) e o verificar.cmd usam só a biblioteca padrão do Python.
+# Estas dependências são para os testes, o gerador, a API e o servidor.
+pytest>=8.0
