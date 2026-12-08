@@ -83,13 +83,17 @@ export default function App() {
     return mapa;
   }, [estado]);
 
-  async function escolherDia(dia: string) {
-    if (!escala) return;
+  const pedidoCobertura = useRef(0);
+
+  // `base` existe porque, logo depois de alternar uma célula, o estado `escala` ainda é o antigo
+  async function escolherDia(dia: string, base: Escala | null = escala) {
+    if (!base) return;
+    const numero = ++pedidoCobertura.current;
     setDiaSelecionado(dia);
     setCandidatos(null);
     try {
-      const resposta = await api.cobertura(escala, dia);
-      setCandidatos(resposta.candidatos);
+      const resposta = await api.cobertura(base, dia);
+      if (numero === pedidoCobertura.current) setCandidatos(resposta.candidatos); // ignora respostas atrasadas
     } catch (e) {
       setAviso({ tipo: "erro", texto: `Não foi possível buscar quem pode cobrir: ${(e as Error).message}` });
     }
@@ -104,7 +108,7 @@ export default function App() {
     setSujo(true);
     setAviso(null);
     void verificar(nova);
-    if (diaSelecionado) setCandidatos(null);
+    if (diaSelecionado) void escolherDia(diaSelecionado, nova); // atualiza "quem pode cobrir" com a grade nova
   }
 
   async function gerar(comBase: boolean) {
