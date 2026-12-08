@@ -100,16 +100,20 @@ def test_regra3_quem_trabalha_todos_os_domingos(criar_loja):
     assert do_tipo(pontos, "domingo_no_mes") == [(None, "C1")]
 
 
-def test_regra3_domingo_indisponivel_conta_como_folga(criar_loja):
-    dados = criar_loja(ferias=[("C1", "2027-03-14", "2027-03-14")])
-    pontos = verificar(montar_escala({"C1": "..TTTTT ..TTTT. ..TTTTT ..TTTTT"}), dados)
+# Nos três casos a pessoa está ESCALADA em todos os domingos; os indisponíveis contam como folga.
+@pytest.mark.parametrize("pessoa, ferias, padrao, domingos_indisponiveis", [
+    # férias no domingo 14
+    (PESSOA, [("C1", "2027-03-14", "2027-03-14")], "..TTTTT ..TTTTT ..TTTTT ..TTTTT", ["2027-03-14"]),
+    # admissão em 22/03 (4x3): os domingos 07, 14 e 21 são antes da admissão
+    (("C1", "2027-03-22", "", "4"), [], "......T ......T ......T ...TTTT", ["2027-03-07", "2027-03-14", "2027-03-21"]),
+    # desligamento em 19/03: os domingos 21 e 28 são depois do desligamento
+    (("C1", "2020-01-01", "2027-03-19", "5"), [], "..TTTTT ..TTTTT ..TTT.T ......T", ["2027-03-21", "2027-03-28"]),
+])
+def test_regra3_domingo_indisponivel_conta_como_folga(criar_loja, pessoa, ferias, padrao, domingos_indisponiveis):
+    dados = criar_loja(pessoas=[pessoa], ferias=ferias)
+    pontos = verificar(montar_escala({"C1": padrao}), dados)
     assert do_tipo(pontos, "domingo_no_mes") == []
-
-
-def test_regra3_quem_entra_no_meio_do_mes_ja_tem_domingo_livre(criar_loja):
-    dados = criar_loja(pessoas=[("C1", "2027-03-22", "", "4")])
-    pontos = verificar(montar_escala({"C1": "....... ....... ....... ...TTTT"}), dados)
-    assert do_tipo(pontos, "domingo_no_mes") == []
+    assert [d for d, _ in do_tipo(pontos, "indisponivel") if d in domingos_indisponiveis] == domingos_indisponiveis
 
 
 # ---------------------------------------------------------------- regra 4: cobertura_minima
