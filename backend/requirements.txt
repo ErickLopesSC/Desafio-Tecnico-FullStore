@@ -2,3 +2,6 @@
 # Estas dependências são para os testes, o gerador, a API e o servidor.
 pytest>=8.0
 ortools>=9.12,<10  # gerador (CP-SAT)
+fastapi>=0.115,<1  # API
+uvicorn>=0.30,<1  # servidor da API
+httpx>=0.27,<1  # TestClient da API nos testes
