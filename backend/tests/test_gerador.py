@@ -12,7 +12,7 @@ import pytest
 
 pytest.importorskip("ortools")
 
-from apoio import PERIODO, dia  # noqa: E402
+from apoio import PERIODO, dia, montar_escala  # noqa: E402
 from escala.dados import RAIZ, carregar_loja, ler_escala_de_arquivo  # noqa: E402
 from escala.regras import verificar  # noqa: E402
 from gerador.cpsat import gerar, semana_inteira_para, teto_semana_parcial  # noqa: E402
@@ -133,9 +133,11 @@ def test_tempo_esgotado_com_pendencias_sugere_mais_tempo(criar_loja, monkeypatch
 
 
 def test_loja_sem_domingo_ninguem_trabalha_no_domingo(criar_loja):
-    pessoas = [("C1", "2020-01-01", "", "5"), ("C2", "2020-01-01", "", "5")]
-    dados = criar_loja(pessoas=pessoas, cobertura=(1, 1, 1, 1, 1, 1, 1), abre_domingo="nao")
-    resultado = gerar(dados, PERIODO, limite_s=5)
+    # A base escala a pessoa de quarta a domingo. Sem cobertura mínima, só a regra 3 obriga a mudar um domingo,
+    # e manter os outros três mudaria menos células: só o bloqueio da loja fechada obriga a tirar todos.
+    dados = criar_loja(abre_domingo="nao")
+    base = montar_escala({"C1": "..TTTTT ..TTTTT ..TTTTT ..TTTTT"})
+    resultado = gerar(dados, PERIODO, base=base, limite_s=5)
     assert resultado.completa and resultado.pontos == []
     assert all(not resultado.escala.ids_no_dia(d) for d in PERIODO.dias() if d.weekday() == 6)
 
