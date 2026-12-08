@@ -16,7 +16,7 @@ const TIPOS: { valor: TipoOcorrencia; rotulo: string }[] = [
   { valor: "folga-fixa", rotulo: "Folga fixa" },
   { valor: "desligamento", rotulo: "Desligamento" },
   { valor: "carga", rotulo: "Mudança de escala (5x2 ou 4x3)" },
-  { valor: "admissao", rotulo: "Admissão" },
+  { valor: "admissao", rotulo: "Admissão (cadastrar colaborador novo)" },
 ];
 
 const PODE_REMOVER: TipoOcorrencia[] = ["afastamento", "ferias", "folga-fixa", "desligamento"];
@@ -131,7 +131,7 @@ export function Colaboradores({ colaboradores, inicio, temAlteracoesNaoSalvas, o
       </section>
 
       <section aria-labelledby="titulo-ocorrencia" className="ocorrencia">
-        <h2 id="titulo-ocorrencia">Registrar ocorrência</h2>
+        <h2 id="titulo-ocorrencia">Cadastrar colaborador ou registrar ocorrência</h2>
         <p className="ajuda">
           Grava nos dados da loja e ajusta a escala com o mínimo de mudanças. Com "Só simular", mostra o impacto sem
           gravar nada.

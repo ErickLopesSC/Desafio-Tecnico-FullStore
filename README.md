@@ -84,6 +84,11 @@ O gerador usa o **CP-SAT do OR-Tools**. Cada dia de cada pessoa vira uma variáv
   - folga fixa.
 - **Clique numa célula** para alternar entre trabalha e folga. Os pontos de atenção e a linha de cobertura
   (presentes/mínimo) se atualizam na hora.
+- O que foi mudado e ainda não foi salvo aparece **em rosa**:
+  - um dia de trabalho novo fica rosa cheio;
+  - uma folga nova fica rosa claro.
+
+  Depois de **Salvar**, volta à cor normal: roxo para trabalho, branco para folga.
 - **Clique num dia da linha de cobertura**, de preferência um que esteja abaixo do mínimo, para ver **quem pode cobrir**
   e que folga essa pessoa trocaria.
 - Botões:
@@ -96,7 +101,10 @@ O gerador usa o **CP-SAT do OR-Tools**. Cada dia de cada pessoa vira uma variáv
 
 **Aba Colaboradores e ocorrências**
 - Mostra a equipe: cargo, escala (5x2 ou 4x3), admissão, desligamento, folgas fixas e anotações do gerente.
-- **Registrar ocorrência** cobre atestado ou afastamento, férias, folga fixa, desligamento, mudança de carga e admissão.
+- **Cadastrar colaborador ou registrar ocorrência:**
+  - para **cadastrar um vendedor novo**, escolha o tipo "Admissão" e informe o nome, a data de admissão, o cargo e a
+    escala (5x2 ou 4x3). O ID é dado automaticamente;
+  - o mesmo formulário registra atestado ou afastamento, férias, folga fixa, desligamento e mudança de carga.
 - O sistema grava no CSV certo em `dados/`, ajusta a escala salva com o mínimo de mudanças e mostra um relatório:
   - o que mudou na capacidade;
   - quais dias foram afetados;
