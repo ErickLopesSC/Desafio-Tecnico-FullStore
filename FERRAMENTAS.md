@@ -40,7 +40,7 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
   - Confiar na conversa com a IA, que se perde ao trocar de sessão ou de máquina.
 - **Por que escolhi:**
 
-  <!-- Erick: escreva aqui, com as suas palavras. -->
+  Escolhi criar essa skill para executar com mais eficiência as regras necessárias para gerir a escala e seus problemas. Ela serve justamente para por em pratica as regras necessárias.
 
 ### `validar-contrato`
 
@@ -56,7 +56,7 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
   - Confiar só nos testes automatizados, que verificam a lógica e não o formato da entrega.
 - **Por que escolhi:**
 
-  <!-- Erick: escreva aqui, com as suas palavras. -->
+  Escolhi criar essa para validar as saídas que o projeto pede, e evitar que eu entregue algo incoerente com o que foi pedido.
 
 ### `qa-entrega`
 
@@ -72,7 +72,7 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
 - **Alternativas que existiam:** conferir tudo à mão antes de entregar. O `/terminar` só faz commit e push, sem conferir qualidade.
 - **Por que escolhi:**
 
-  <!-- Erick: escreva aqui, com as suas palavras. -->
+  Escolhi criar essa, pois, como eu sou de engenharia, de produto e de QA nesse projeto, fiz essa skill para me ajudar a checar a qualidade do produto final, antes de, de fato, dar o projeto como pronto e enviar.
 
 ### `registrar-ocorrencia`
 
@@ -87,7 +87,7 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
 - **Alternativas que existiam:** tratar cada ocorrência caso a caso na conversa, como foi feito com o atestado da Sabrina e a entrada do Otavio na primeira sessão.
 - **Por que escolhi:**
 
-  <!-- Erick: escreva aqui, com as suas palavras. -->
+  Criei essa skill para outra regra que foi necessárias, que foi para registrar as ocorrencias de atestado, férias, folga fixa, admissão, desligamento ou mudança de carga.
 
 ---
 
@@ -106,7 +106,7 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
 - **Onde foi usado:** ainda não.
 - **Por que escolhi:**
 
-  <!-- Erick: escreva aqui, com as suas palavras. -->
+  Escolhi esse plugin para facilitar e melhorar o desnvolvimento geral do projeto, principalmente a parte do backend, mas também o front.
 
 ### `frontend-design`
 
@@ -116,7 +116,7 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
 - **Onde foi usado:** ainda não.
 - **Por que escolhi:**
 
-  <!-- Erick: escreva aqui, com as suas palavras. -->
+  Escolhi para garantir a entrega de um bom frontend, um bom design, bem organizado, objetivo e funcional.
 
 ### `typescript-lsp`
 
@@ -127,7 +127,7 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
 - **Onde foi usado:** ainda não.
 - **Por que escolhi:**
 
-  <!-- Erick: escreva aqui, com as suas palavras. -->
+  Escolhi pois estou usando React no front, e esse plugin é bom com o React, evitando erros de tipo.
 
 ---
 
@@ -138,6 +138,4 @@ Ficam em `.claude/skills/<nome>/`. Os scripts usam só a biblioteca padrão do P
 - **Origem:** veio com o repositório modelo (`.claude/skills/terminar/`). Só roda quando o Erick digita `/terminar`.
 - **O que faz:** faz o commit final, envia para o GitHub e confere se o último commit chegou.
 - **Onde foi usada:** ainda não. Fica para o encerramento.
-- **Por que escolhi:**
-
-  <!-- Erick: escreva aqui, com as suas palavras. -->
+- **Essa eu não escolhi. Já veio por padrão do projeto.**
