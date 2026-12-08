@@ -66,8 +66,9 @@ def ler_csv(nome: str, pasta: str, obrigatorio: bool = True) -> List[Dict[str, s
             raise DadosInvalidos(f"arquivo obrigatório não encontrado: {caminho}")
         return []
     with open(caminho, encoding="utf-8-sig", newline="") as arquivo:
+        # Colunas a mais na linha viram a chave None (ignorada); colunas a menos viram valor None ("").
         return [
-            {(chave or "").strip(): (valor or "").strip() for chave, valor in linha.items()}
+            {chave.strip(): (valor or "").strip() for chave, valor in linha.items() if chave is not None}
             for linha in csv.DictReader(arquivo)
         ]
 

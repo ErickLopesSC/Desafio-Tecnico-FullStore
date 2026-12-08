@@ -92,6 +92,18 @@ def test_leitura_tolerante(tmp_path):
     assert ana.folgas_fixas == set() and ana.ausencias == []  # sem os arquivos opcionais
 
 
+def test_linha_com_colunas_a_mais_ou_a_menos(tmp_path):
+    _loja_baguncada(str(tmp_path))
+    escrever_csv(str(tmp_path), "colaboradores.csv", [
+        ["colaborador_id", "nome", "loja_id", "cargo", "data_admissao", "data_desligamento"],
+        ["C1", "Ana", "L999", "vendedor", "2020-01-01", "", "sobrou", "uma vírgula a mais"],
+        ["C2", "Bia", "L999", "vendedor", "2020-01-01"],
+    ])
+    dados = carregar_loja("L999", str(tmp_path))
+    assert list(dados.colaboradores) == ["C1", "C2"]
+    assert dados.colaboradores["C2"].desligamento is None
+
+
 def test_dia_da_semana_com_acento_e_maiuscula(tmp_path):
     _loja_baguncada(str(tmp_path), com_opcionais=True)
     assert carregar_loja("L999", str(tmp_path)).colaboradores["C1"].folgas_fixas == {5}
